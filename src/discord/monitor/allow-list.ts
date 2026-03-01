@@ -35,6 +35,7 @@ export type DiscordGuildEntryResolved = {
       systemPrompt?: string;
       includeThreadStarter?: boolean;
       autoThread?: boolean;
+      bootstrapFiles?: string[];
     }
   >;
 };
@@ -49,6 +50,7 @@ export type DiscordChannelConfigResolved = {
   systemPrompt?: string;
   includeThreadStarter?: boolean;
   autoThread?: boolean;
+  bootstrapFiles?: string[];
   matchKey?: string;
   matchSource?: ChannelMatchSource;
 };
@@ -368,6 +370,7 @@ function resolveDiscordChannelConfigEntry(
     systemPrompt: entry.systemPrompt,
     includeThreadStarter: entry.includeThreadStarter,
     autoThread: entry.autoThread,
+    bootstrapFiles: entry.bootstrapFiles,
   };
   return resolved;
 }

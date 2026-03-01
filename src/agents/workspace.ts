@@ -565,11 +565,18 @@ const MINIMAL_BOOTSTRAP_ALLOWLIST = new Set([
 export function filterBootstrapFilesForSession(
   files: WorkspaceBootstrapFile[],
   sessionKey?: string,
+  channelBootstrapFiles?: string[],
 ): WorkspaceBootstrapFile[] {
-  if (!sessionKey || (!isSubagentSessionKey(sessionKey) && !isCronSessionKey(sessionKey))) {
-    return files;
+  // Subagent/cron sessions always get the minimal set
+  if (sessionKey && (isSubagentSessionKey(sessionKey) || isCronSessionKey(sessionKey))) {
+    return files.filter((file) => MINIMAL_BOOTSTRAP_ALLOWLIST.has(file.name));
   }
-  return files.filter((file) => MINIMAL_BOOTSTRAP_ALLOWLIST.has(file.name));
+  // Channel-scoped bootstrap files override: only load named files
+  if (channelBootstrapFiles && channelBootstrapFiles.length > 0) {
+    const allowed = new Set(channelBootstrapFiles);
+    return files.filter((file) => allowed.has(file.name));
+  }
+  return files;
 }
 
 export async function loadExtraBootstrapFiles(

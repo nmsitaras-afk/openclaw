@@ -256,4 +256,51 @@ describe("filterBootstrapFilesForSession", () => {
     expect(names).not.toContain("BOOTSTRAP.md");
     expect(names).not.toContain("MEMORY.md");
   });
+
+  it("filters to channel-scoped bootstrapFiles when provided", () => {
+    const channelBootstrapFiles = ["AGENTS.md", "TOOLS.md"];
+    const result = filterBootstrapFilesForSession(
+      mockFiles,
+      "agent:default:discord:channel:1234567890",
+      channelBootstrapFiles,
+    );
+    const names = result.map((f) => f.name);
+    expect(names).toEqual(["AGENTS.md", "TOOLS.md"]);
+    expect(names).not.toContain("SOUL.md");
+    expect(names).not.toContain("MEMORY.md");
+    expect(names).not.toContain("HEARTBEAT.md");
+  });
+
+  it("returns all files when channelBootstrapFiles is empty array", () => {
+    const result = filterBootstrapFilesForSession(
+      mockFiles,
+      "agent:default:discord:channel:1234567890",
+      [],
+    );
+    expect(result).toHaveLength(mockFiles.length);
+  });
+
+  it("returns all files when channelBootstrapFiles is undefined", () => {
+    const result = filterBootstrapFilesForSession(
+      mockFiles,
+      "agent:default:discord:channel:1234567890",
+      undefined,
+    );
+    expect(result).toHaveLength(mockFiles.length);
+  });
+
+  it("subagent filtering takes priority over channel bootstrapFiles", () => {
+    const channelBootstrapFiles = ["AGENTS.md", "TOOLS.md", "MEMORY.md", "HEARTBEAT.md"];
+    const result = filterBootstrapFilesForSession(
+      mockFiles,
+      "agent:default:subagent:task-1",
+      channelBootstrapFiles,
+    );
+    const names = result.map((f) => f.name);
+    // Subagent gets minimal set, NOT the channel set
+    expect(names).not.toContain("HEARTBEAT.md");
+    expect(names).not.toContain("MEMORY.md");
+    expect(names).toContain("AGENTS.md");
+    expect(names).toContain("TOOLS.md");
+  });
 });
